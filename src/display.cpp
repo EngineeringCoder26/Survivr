@@ -46,7 +46,9 @@ static void centerText(const char* text, uint8_t textSize, int16_t y) {
   display.print(text);
 }
 
-void renderDisplay(unsigned long currentSeconds){
+void renderDisplay(
+  unsigned long currentSeconds,
+  const NavigationSnapshot& snapshot){
   if (!oledReady) {
     return;
   }

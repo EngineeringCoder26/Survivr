@@ -2,6 +2,12 @@
 #include "i2c.h"
 #include "display.h"
 #include "diagnostics.h"
+#include "simulation.h"
+#include "navigation_state.h"
+#include "config.h"
+
+static constexpr Coordinate DESTINATION = {0.0, 0.00100};
+static NavigationSnapshot latestNavigation{};
 
 static void updateUptime(){
   unsigned long currentSeconds = millis() / 1000;
@@ -13,8 +19,33 @@ static void updateUptime(){
     lastPrintTime = currentSeconds;
     printUptime(currentSeconds);
 
-    renderDisplay(currentSeconds);
+    renderDisplay(currentSeconds, latestNavigation);
   }
+}
+
+static void updateNavigation(){
+  unsigned long currentTime = millis();
+
+  static unsigned long lastUpdateTime = 0;
+  static bool firstRun = true;
+
+  if (firstRun || (currentTime - lastUpdateTime >= NAV_UPDATE_INTERVAL_MS)){
+    firstRun = false;
+    lastUpdateTime = currentTime;
+
+    SensorFrame frame = getSimulationFrame();
+
+    NavigationInput input = {
+      frame.position,
+      DESTINATION,
+      frame.heading
+    };
+
+    NavigationOutput output = processNavigation(input);
+    latestNavigation = {input, output, true};
+    printNavigation(input, output);
+    advanceSimulation();
+  } 
 }
 
 void setup(){
@@ -25,8 +56,11 @@ void setup(){
     scanI2C();
     initOLED();
   }
+
+  resetSimulation();
 }
 
 void loop(){
+  updateNavigation();
   updateUptime();
 }

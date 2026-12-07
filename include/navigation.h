@@ -1,7 +1,6 @@
 #pragma once 
 
-struct Coordinate 
-{
+struct Coordinate {
     double latitude;
     double longitude;
 };
