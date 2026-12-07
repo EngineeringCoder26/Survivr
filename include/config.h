@@ -10,7 +10,7 @@ constexpr uint8_t SCREEN_HEIGHT = 64;
 constexpr uint8_t OLED_ADDRESS = 0x3C;
 
 // Firmware configuration
-constexpr char FIRMWARE_VERSION[] = "V0.0.3";
+constexpr char FIRMWARE_VERSION[] = "V0.0.4";
 
 // Temporary system status constants
 const char* const NAV_STATUS = "OFFLINE";
