@@ -6,8 +6,19 @@
 #include "navigation_state.h"
 #include "config.h"
 
+
 static constexpr Coordinate DESTINATION = {0.0, 0.00100};
 static NavigationSnapshot latestNavigation{};
+static bool displayDirty = true;
+
+static void updateDisplay(){
+  if (displayDirty){
+    unsigned long currentSeconds = millis() / 1000;
+    renderDisplay(currentSeconds, latestNavigation);
+    displayDirty = false;
+  }
+}
+
 
 static void updateUptime(){
   unsigned long currentSeconds = millis() / 1000;
@@ -19,7 +30,7 @@ static void updateUptime(){
     lastPrintTime = currentSeconds;
     printUptime(currentSeconds);
 
-    renderDisplay(currentSeconds, latestNavigation);
+    displayDirty = true;
   }
 }
 
@@ -43,6 +54,7 @@ static void updateNavigation(){
 
     NavigationOutput output = processNavigation(input);
     latestNavigation = {input, output, true};
+    displayDirty = true;
     printNavigation(input, output);
     advanceSimulation();
   } 
@@ -63,4 +75,5 @@ void setup(){
 void loop(){
   updateNavigation();
   updateUptime();
+  updateDisplay();
 }
